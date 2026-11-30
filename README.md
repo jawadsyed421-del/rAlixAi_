@@ -1,12 +1,12 @@
 # rAlix AI
 
-Website for **rAlix AI**, an AI & automation studio founded by Rahil Manji and Ali Mehdi Hemani.
+Website for **rAlix AI**, an AI & automation studio with investors Rahil Manji and Ali Mehdi Hemani.
 We build agents, workflows, websites and apps.
 
 ## Highlights
-- **Particle portrait hero:** the founders' photo rendered as an interactive 3D point cloud (Three.js) that
+- **Particle portrait hero:** the investors' photo rendered as an interactive 3D point cloud (Three.js) that
   assembles on load, reacts to the cursor, glitches and drifts, and scatters into the starfield on scroll.
-- Sections: Ask (brief prompt), Services, Process, Work, Lab (morphing particle cloud), Founders, Contact.
+- Sections: Ask (brief prompt), Services, Process, Work, Lab (morphing particle cloud), Investors, Contact.
 - Motion via GSAP ScrollTrigger: split-text reveals, tilt cards, magnetic buttons, custom cursor, marquee.
 - Plain HTML/CSS/JS with no build step. Libraries load from CDNs.
 

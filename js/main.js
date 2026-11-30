@@ -1,14 +1,14 @@
 import {
   ParticleField, sampleDrawing, loadImage, drawContain, drawBust,
   sphereShape, helixShape, waveShape, textShape, scatterShape,
-} from './particles.js?v=12';
+} from './particles.js?v=13';
 
 /* ================= CONFIG — edit these ================= */
 const CONTACT_EMAIL = 'hello@example.com'; // TODO: replace with rAlix AI's real address
 const IMAGES = {
   // Drop photos into /assets with any of these names. Transparent PNG cut-outs on a
   // dark background give the cleanest particle portraits.
-  hero: ['assets/hero.png', 'assets/hero.webp', 'assets/hero.jpg'],
+  hero: [],
   rahil: ['assets/rahil.png', 'assets/rahil.webp', 'assets/rahil.jpg'],
   ali: ['assets/ali.png', 'assets/ali.webp', 'assets/ali.jpg'],
 };
@@ -157,7 +157,7 @@ setProgress(0.15);
 
 /* ---------------- hero particles ---------------- */
 const heroField = new ParticleField($('#hero-canvas'), {
-  stars: 900, introDuration: 3.2, tilt: 0.28, sizeMul: 1.15, opacity: 0.95,
+  stars: 900, introDuration: 3.2, tilt: 0.28, sizeMul: 1.42, opacity: 0.98,
   mouseTargetEl: $('#hero'),
   layout(view, data) {
     if (view.px < 860) {
@@ -172,7 +172,7 @@ const heroField = new ParticleField($('#hero-canvas'), {
 const heroImg = await loadFirst(IMAGES.hero);
 const heroDuo = heroImg ? null : await loadPerson(PEOPLE.duo);
 const [heroAli, heroRahil] = heroImg || heroDuo ? [null, null] : await Promise.all([loadPerson(PEOPLE.ali), loadPerson(PEOPLE.rahil)]);
-const heroPeople = !!(heroDuo || heroAli || heroRahil);
+const heroPeople = !!(heroImg || heroDuo || heroAli || heroRahil);
 setProgress(0.55);
 const heroData = sampleDrawing((ctx, w, h) => {
   if (heroImg) return drawContain(ctx, heroImg, w, h);
@@ -188,7 +188,9 @@ const heroData = sampleDrawing((ctx, w, h) => {
   drawBust(ctx, w, h, { cx: 0.32, scale: 0.86, glasses: true, beard: true, light: -1 });
   drawBust(ctx, w, h, { cx: 0.7, scale: 0.94, hair: 'swept', light: 1 });
 }, heroPeople
-  ? { cols: 520, aspect: heroDuo ? 905 / 1070 : heroAli && heroRahil ? 0.8 : 1.36, depth: 0.45, floor: 0.1, contrast: 1.12, sparse: false, jitter: 0.3 }
+  ? heroImg
+    ? { cols: 720, aspect: heroImg.height / heroImg.width, depth: 0.38, floor: 0.04, contrast: 1.08, threshold: 0.045, sparse: false, jitter: 0.12, maxCount: 500000 }
+    : { cols: 620, aspect: heroDuo ? 905 / 1070 : heroAli && heroRahil ? 0.8 : 1.36, depth: 0.45, floor: 0.1, contrast: 1.12, sparse: false, jitter: 0.22, maxCount: 350000 }
   : { cols: 300, aspect: 0.92, depth: 0.45, mask: !!heroImg });
 heroField.setData(heroData, scatterShape(heroData.positions));
 setProgress(0.85);
