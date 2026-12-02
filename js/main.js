@@ -158,7 +158,6 @@ loader.classList.add('is-done');
 document.body.classList.remove('loading');
 
 if (gsap && !reduced) {
-  gsap.from('.hero__copy > *', { y: 30, opacity: 0, duration: 1.1, stagger: 0.12, delay: 0.6, ease: 'power3.out' });
   gsap.from('.nav > *', { y: -20, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out' });
 }
 
@@ -206,24 +205,37 @@ if (gsap && ST && !reduced) {
 }
 
 /* ---------------- lab: morphing particle cloud ---------------- */
-await document.fonts.ready;
 const LAB_N = 16000;
+const sphere = sphereShape(LAB_N);
+const labLum = new Float32Array(LAB_N);
+for (let i = 0; i < LAB_N; i++) labLum[i] = 0.35 + Math.random() * 0.65;
+const sphereData = { positions: sphere, lum: labLum, count: LAB_N, cellSize: 0.016, width: 2, height: 2 };
+const globeOptions = {
+  stars: 400, introDuration: 2.4, tilt: 0.5, drift: 0.25, glitch: 0.4, sizeMul: 1,
+};
+const heroGlobe = new ParticleField($('#hero-globe'), {
+  ...globeOptions, spin: reduced ? 0 : 0.18,
+  layout(view) {
+    return { x: 0, y: 0, scale: Math.min(view.h, view.w) * 0.41 };
+  },
+});
+heroGlobe.setData({ ...sphereData, positions: sphere.slice() });
+if (reduced) heroGlobe.pause();
+await document.fonts.ready;
 const labShapes = {
-  sphere: sphereShape(LAB_N),
+  sphere,
   text: textShape(LAB_N, 'rAlix', { font: '800 190px Inter Tight, sans-serif', width: 2.4 }),
   helix: helixShape(LAB_N),
   wave: waveShape(LAB_N),
 };
 const labField = new ParticleField($('#lab-canvas'), {
-  stars: 400, autoIntro: false, introDuration: 2.4, tilt: 0.5, drift: 0.25, glitch: 0.4, sizeMul: 1,
+  ...globeOptions, autoIntro: false,
   layout(view) {
     const wide = view.px >= 860;
     return { x: wide ? view.w * 0.17 : 0, y: wide ? 0 : -view.h * 0.14, scale: Math.min(view.h * 0.32, view.w * 0.32) };
   },
 });
-const labLum = new Float32Array(LAB_N);
-for (let i = 0; i < LAB_N; i++) labLum[i] = 0.35 + Math.random() * 0.65;
-labField.setData({ positions: labShapes.sphere.slice(), lum: labLum, count: LAB_N, cellSize: 0.016, width: 2, height: 2 });
+labField.setData({ ...sphereData, positions: sphere.slice() });
 labField.o.spin = 0.18;
 $$('.lab__btns .chip').forEach((b) => b.addEventListener('click', () => {
   $$('.lab__btns .chip').forEach((x) => x.classList.toggle('is-active', x === b));

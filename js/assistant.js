@@ -1,5 +1,3 @@
-import { mountHologram } from './hologram.js';
-
 const hero = document.querySelector('#hero');
 const form = hero.querySelector('#assistant-form');
 const input = hero.querySelector('#assistant-question');
@@ -11,8 +9,6 @@ const start = hero.querySelector('#assistant-start');
 const synthesis = window.speechSynthesis;
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 const welcome = 'Hi! Welcome to the rAlix website. I’m rAlix. Ask me about our studio, services, or work.';
-
-mountHologram(hero.querySelector('.assistant__sphere'), hero);
 
 const topics = [
   [/\b(investors?|backers?|founders?|owners?|rahil|manji|ali|hemani|funding|invest)\b/, 'rAlix AI is backed by Rahil Manji and Ali Mehdi Hemani. You can learn more about them in the About section.'],
@@ -96,9 +92,6 @@ function speak(reply, onComplete) {
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   respond(input.value);
-});
-hero.querySelectorAll('[data-question]').forEach((button) => {
-  button.addEventListener('click', () => respond(button.dataset.question));
 });
 start.hidden = false;
 start.addEventListener('click', () => {
