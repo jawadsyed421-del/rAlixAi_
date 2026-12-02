@@ -4,8 +4,7 @@ Website for **rAlix AI**, an AI & automation studio with investors Rahil Manji a
 We build agents, workflows, websites and apps.
 
 ## Highlights
-- **Particle portrait hero:** the investors' photo rendered as an interactive 3D point cloud (Three.js) that
-  assembles on load, reacts to the cursor, glitches and drifts, and scatters into the starfield on scroll.
+- **rAlix voice assistant:** visitors can ask about the studio and its work using the microphone, typed questions, or suggested topics. Answers use the site’s information and play through browser speech synthesis when available.
 - Sections: Ask (brief prompt), Services, Process, Work, Lab (morphing particle cloud), Investors, Contact.
 - Motion via GSAP ScrollTrigger: split-text reveals, tilt cards, magnetic buttons, custom cursor, marquee.
 - Plain HTML/CSS/JS with no build step. Libraries load from CDNs.
@@ -22,6 +21,7 @@ because it uses ES modules.
 index.html        page markup
 css/style.css     styles
 js/main.js        page behaviour + config (contact email, photos)
+js/assistant.js   hero questions, speech and animation states
 js/particles.js   particle engine (image → 3D point cloud)
 assets/           founder photos + cut-out masks (see assets/README.md)
 serve.mjs         tiny local static server

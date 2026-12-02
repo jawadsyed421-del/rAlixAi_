@@ -1,6 +1,6 @@
 import {
   ParticleField, sampleDrawing, loadImage, drawContain, drawBust,
-  sphereShape, helixShape, waveShape, textShape, scatterShape,
+  sphereShape, helixShape, waveShape, textShape,
 } from './particles.js?v=13';
 
 /* ================= CONFIG — edit these ================= */
@@ -8,7 +8,6 @@ const CONTACT_EMAIL = 'hello@example.com'; // TODO: replace with rAlix AI's real
 const IMAGES = {
   // Drop photos into /assets with any of these names. Transparent PNG cut-outs on a
   // dark background give the cleanest particle portraits.
-  hero: [],
   rahil: ['assets/rahil.png', 'assets/rahil.webp', 'assets/rahil.jpg'],
   ali: ['assets/ali.png', 'assets/ali.webp', 'assets/ali.jpg'],
 };
@@ -16,8 +15,6 @@ const IMAGES = {
 const PEOPLE = {
   // tone = canvas filter applied before sampling (softens bright jackets so faces read)
   ali: { src: 'assets/ali-source.jpg', mask: 'assets/ali-mask.png', crop: [50, 150, 780, 1080], tone: 'contrast(0.85) brightness(1.1)' },
-  // both founders together — used for the hero
-  duo: { src: 'assets/founders-source.jpg', mask: 'assets/founders-mask.png', crop: [15, 95, 1070, 905], tone: 'contrast(0.8) brightness(1.1)' },
   rahil: { src: 'assets/rahil-source.webp', mask: 'assets/rahil-mask.png', crop: [230, 20, 700, 876], tone: 'contrast(0.72) brightness(1.18)' },
 };
 /* ======================================================= */
@@ -47,12 +44,11 @@ async function loadPerson(p) {
 }
 
 // Draw the cropped photo, keep only the masked person, bottom-aligned "contain" fit.
-// Optional `at` = { x: centre as fraction of width, h: height as fraction of canvas height }.
-function drawPerson(ctx, w, h, { img, mask, crop, tone }, at) {
+function drawPerson(ctx, w, h, { img, mask, crop, tone }) {
   const [cx, cy, cw, ch] = crop;
-  const s = at ? (h * at.h) / ch : Math.min(w / cw, h / ch);
+  const s = Math.min(w / cw, h / ch);
   const dw = cw * s, dh = ch * s;
-  const dx = at ? w * at.x - dw / 2 : (w - dw) / 2, dy = h - dh;
+  const dx = (w - dw) / 2, dy = h - dh;
   const t = document.createElement('canvas'); t.width = w; t.height = h;
   const tx = t.getContext('2d', { willReadFrequently: true }); tx.imageSmoothingQuality = 'high';
   if (tone) tx.filter = tone;
@@ -155,117 +151,15 @@ function setProgress(p) {
 }
 setProgress(0.15);
 
-/* ---------------- hero particles ---------------- */
-const heroField = new ParticleField($('#hero-canvas'), {
-  stars: 900, introDuration: 3.2, tilt: 0.28, sizeMul: 1.42, opacity: 0.98,
-  mouseTargetEl: $('#hero'),
-  layout(view, data) {
-    if (view.px < 860) {
-      const scale = (view.h * 0.56) / 2;
-      return { x: 0, y: view.h * 0.1, scale };
-    }
-    const scale = Math.min((view.h * 0.86) / 2, (view.w * 0.465) / data.width);
-    return { x: -view.w / 2 + (data.width * scale) / 2 + view.w * 0.04, y: -view.h * 0.035, scale };
-  },
-});
-
-const heroImg = await loadFirst(IMAGES.hero);
-const heroDuo = heroImg ? null : await loadPerson(PEOPLE.duo);
-const [heroAli, heroRahil] = heroImg || heroDuo ? [null, null] : await Promise.all([loadPerson(PEOPLE.ali), loadPerson(PEOPLE.rahil)]);
-const heroPeople = !!(heroImg || heroDuo || heroAli || heroRahil);
-setProgress(0.55);
-const heroData = sampleDrawing((ctx, w, h) => {
-  if (heroImg) return drawContain(ctx, heroImg, w, h);
-  if (heroDuo) return drawPerson(ctx, w, h, heroDuo);
-  if (heroAli && heroRahil) {
-    // both founders: Ali behind on the right (looking toward the copy), Rahil in front on the left
-    drawPerson(ctx, w, h, heroAli, { x: 0.72, h: 1 });
-    drawPerson(ctx, w, h, heroRahil, { x: 0.29, h: 0.9 });
-    return;
-  }
-  if (heroAli || heroRahil) return drawPerson(ctx, w, h, heroAli || heroRahil);
-  // placeholder until real photos are supplied: both founders side by side
-  drawBust(ctx, w, h, { cx: 0.32, scale: 0.86, glasses: true, beard: true, light: -1 });
-  drawBust(ctx, w, h, { cx: 0.7, scale: 0.94, hair: 'swept', light: 1 });
-}, heroPeople
-  ? heroImg
-    ? { cols: 720, aspect: heroImg.height / heroImg.width, depth: 0.38, floor: 0.04, contrast: 1.08, threshold: 0.045, sparse: false, jitter: 0.12, maxCount: 500000 }
-    : { cols: 620, aspect: heroDuo ? 905 / 1070 : heroAli && heroRahil ? 0.8 : 1.36, depth: 0.45, floor: 0.1, contrast: 1.12, sparse: false, jitter: 0.22, maxCount: 350000 }
-  : { cols: 300, aspect: 0.92, depth: 0.45, mask: !!heroImg });
-heroField.setData(heroData, scatterShape(heroData.positions));
-setProgress(0.85);
-
-// scroll: the portrait disperses into the starfield as you leave the hero
-if (ST) {
-  ST.create({
-    trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true,
-    onUpdate: (s) => {
-      heroField.setMorph(s.progress);
-      $('#hero-canvas').style.opacity = String(1 - s.progress * 0.6);
-    },
-  });
-}
-
-// pause button
-const pauseBtn = $('.hero__pause');
-pauseBtn.addEventListener('click', () => {
-  const paused = pauseBtn.getAttribute('aria-pressed') !== 'true';
-  pauseBtn.setAttribute('aria-pressed', String(paused));
-  pauseBtn.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
-  heroField.pause(paused);
-});
-if (reduced) pauseBtn.click();
-
 /* ---------------- loader out + hero intro text ---------------- */
 setProgress(1);
 await new Promise((r) => setTimeout(r, 450));
 loader.classList.add('is-done');
 document.body.classList.remove('loading');
 
-scramble($('[data-scramble]'));
 if (gsap && !reduced) {
   gsap.from('.hero__copy > *', { y: 30, opacity: 0, duration: 1.1, stagger: 0.12, delay: 0.6, ease: 'power3.out' });
   gsap.from('.nav > *', { y: -20, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out' });
-  gsap.from('.hero__foot > *', { opacity: 0, duration: 1, delay: 1.2, stagger: 0.1 });
-}
-
-/* ---------------- rotating word ---------------- */
-(function rotator() {
-  const el = $('.rotator span');
-  const words = ['that think.', 'that scale.', 'that ship.', 'that sell.'];
-  let i = 0;
-  setInterval(() => {
-    if (document.hidden) return;
-    i = (i + 1) % words.length;
-    if (!gsap || reduced) { el.textContent = words[i]; return; }
-    gsap.to(el, {
-      yPercent: -110, opacity: 0, duration: 0.35, ease: 'power2.in', onComplete() {
-        el.textContent = words[i];
-        gsap.fromTo(el, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'power3.out' });
-      },
-    });
-  }, 2600);
-})();
-
-/* ---------------- text scramble ---------------- */
-function scramble(el) {
-  if (!el || reduced) return;
-  const html = el.innerHTML;
-  const final = el.textContent;
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_#';
-  let frame = 0;
-  const total = 50;
-  const tick = () => {
-    frame++;
-    const reveal = Math.floor((frame / total) * final.length);
-    let out = '';
-    for (let k = 0; k < final.length; k++) {
-      out += k < reveal || final[k] === ' ' ? final[k] : chars[Math.floor(Math.random() * chars.length)];
-    }
-    el.textContent = out;
-    if (frame < total) requestAnimationFrame(tick); else el.innerHTML = html;
-  };
-  tick();
 }
 
 /* ---------------- split headlines + reveals ---------------- */

@@ -10,13 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=13" />
+  <link rel="stylesheet" href="css/style.css?v=14" />
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script type="module" src="js/main.js?v=13"></script>
+  <script type="module" src="js/main.js?v=14"></script>
+  <script type="module" src="js/assistant.js"></script>
 </head>
 <body>
   <div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"></span></div>
@@ -31,7 +32,7 @@
   <!-- ============ NAV ============ -->
   <header class="nav">
     <a href="#top" class="logo" aria-label="rAlix AI home">
-      <span class="logo__mark">rAlix</span><span class="logo__ai">.ai</span>
+      <span class="logo__mark">rAlix</span><span class="logo__ai">AI</span>
     </a>
     <nav class="nav__links" aria-label="Primary">
       <a href="#work">Work</a>
@@ -52,22 +53,37 @@
   <main id="top">
     <!-- ============ HERO ============ -->
     <section class="hero" id="hero">
-      <div class="hero__canvas" id="hero-canvas"></div>
-      <div class="hero__vignette"></div>
-      <div class="hero__content">
-        <p class="hero__meta mono" data-scramble>RAHIL MANJI &amp; ALI MEHDI HEMANI <i>/</i> AI &amp; AUTOMATION STUDIO <i>/</i> rALIX AI</p>
-        <div class="hero__copy">
-          <h1 class="hero__title">We build agents, workflows,<br/>websites and apps — <span class="rotator" aria-live="polite"><span>that think.</span></span></h1>
-          <a href="#work" class="btn btn--primary magnetic">Explore our work <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+      <div class="assistant__display" aria-hidden="true">
+        <div class="assistant__dial">
+          <div class="assistant__ring assistant__ring--outer"></div>
+          <div class="assistant__ring assistant__ring--segments"></div>
+          <div class="assistant__ring assistant__ring--ticks"></div>
+          <div class="assistant__ring assistant__ring--inner"></div>
+          <div class="assistant__core">
+            <span>rAlix</span>
+            <div class="assistant__wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
         </div>
       </div>
-      <div class="hero__foot">
-        <span class="mono hero__index"><b>01</b> ASK</span>
-        <span class="mono hero__hint">MOVE YOUR CURSOR ACROSS THE PORTRAIT</span>
-        <button class="hero__pause" aria-label="Pause animation" aria-pressed="false">
-          <svg class="i-pause" viewBox="0 0 24 24" width="14" height="14"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></svg>
-          <svg class="i-play" viewBox="0 0 24 24" width="14" height="14"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>
-        </button>
+      <div class="hero__copy">
+        <p class="hero__meta mono">rAlix AI / AI &amp; Automation Studio</p>
+        <h1 class="hero__title">We build agents, workflows, websites and apps.</h1>
+        <div class="assistant" role="group" aria-label="rAlix voice assistant">
+          <p class="assistant__status mono" id="assistant-status" role="status">Ready</p>
+          <p class="assistant__answer" id="assistant-answer" aria-live="polite">Ask rAlix about our studio, services, or recent work.</p>
+          <form class="assistant__form" id="assistant-form">
+            <input id="assistant-question" aria-label="Your question for rAlix" placeholder="Type a question" autocomplete="off" maxlength="240" required />
+            <button type="submit">Ask</button>
+            <button type="button" id="assistant-mic" hidden>Use mic</button>
+            <button type="button" id="assistant-stop" hidden>Stop voice</button>
+          </form>
+          <div class="assistant__topics" aria-label="Suggested questions">
+            <button type="button" data-question="Who are you?">About us</button>
+            <button type="button" data-question="What services do you offer?">Services</button>
+            <button type="button" data-question="Can I see examples of your work?">Examples</button>
+          </div>
+        </div>
+        <a href="#work" class="hero__work">Explore our work <span aria-hidden="true">→</span></a>
       </div>
     </section>
 
