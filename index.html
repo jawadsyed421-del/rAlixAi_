@@ -10,14 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=14" />
+  <link rel="stylesheet" href="css/style.css?v=15" />
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script type="module" src="js/main.js?v=14"></script>
-  <script type="module" src="js/assistant.js"></script>
+  <script type="module" src="js/assistant.js?v=2"></script>
 </head>
 <body>
   <div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"></span></div>
@@ -55,14 +55,8 @@
     <section class="hero" id="hero">
       <div class="assistant__display" aria-hidden="true">
         <div class="assistant__dial">
-          <div class="assistant__ring assistant__ring--outer"></div>
-          <div class="assistant__ring assistant__ring--segments"></div>
-          <div class="assistant__ring assistant__ring--ticks"></div>
-          <div class="assistant__ring assistant__ring--inner"></div>
-          <div class="assistant__core">
-            <span>rAlix</span>
-            <div class="assistant__wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
+          <canvas class="assistant__sphere"></canvas>
+          <span class="assistant__core">rAlix</span>
         </div>
       </div>
       <div class="hero__copy">
@@ -70,10 +64,11 @@
         <h1 class="hero__title">We build agents, workflows, websites and apps.</h1>
         <div class="assistant" role="group" aria-label="rAlix voice assistant">
           <p class="assistant__status mono" id="assistant-status" role="status">Ready</p>
-          <p class="assistant__answer" id="assistant-answer" aria-live="polite">Ask rAlix about our studio, services, or recent work.</p>
+          <p class="assistant__answer" id="assistant-answer" aria-live="polite">Welcome to rAlix. Start the assistant or ask about our studio, services, or work.</p>
           <form class="assistant__form" id="assistant-form">
             <input id="assistant-question" aria-label="Your question for rAlix" placeholder="Type a question" autocomplete="off" maxlength="240" required />
             <button type="submit">Ask</button>
+            <button type="button" id="assistant-start" hidden>Start rAlix</button>
             <button type="button" id="assistant-mic" hidden>Use mic</button>
             <button type="button" id="assistant-stop" hidden>Stop voice</button>
           </form>

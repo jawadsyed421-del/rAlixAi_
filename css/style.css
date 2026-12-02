@@ -108,72 +108,16 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .assistant__display { display: grid; place-items: center; min-width: 0; }
 .assistant__dial {
-  position: relative; width: min(100%, 530px, 70svh); aspect-ratio: 1; isolation: isolate;
-  background: radial-gradient(circle, #103e72 0, #08192e 29%, #071d39 49%, #07192c 59%, transparent 71%);
+  position: relative; display: grid; place-items: center;
+  width: min(100%, 620px, 81svh); aspect-ratio: 1;
+  background: radial-gradient(circle, #0b3467 0%, #07152a 38%, transparent 69%);
 }
-.assistant__ring { position: absolute; border-radius: 50%; }
-.assistant__ring--outer {
-  inset: 3%; border: 1px solid #3472a9;
-  box-shadow: 0 0 22px #1495ff45, inset 0 0 25px #1495ff42, 0 0 0 8px #5aadfa12;
-}
-.assistant__ring--outer::after, .assistant__ring--segments::after, .assistant__ring--ticks::after {
-  content: ''; position: absolute; inset: 0; border-radius: inherit;
-}
-.assistant__ring--outer::after {
-  background: conic-gradient(transparent 5%, #90eaff 9%, transparent 12% 37%, #5acbff 41%, transparent 44% 67%, #90eaff 71%, transparent 75%);
-  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
-}
-.assistant__ring--segments {
-  inset: 9%; border: 1px solid #2265a0;
-  box-shadow: 0 0 0 6px #4ca6ff14, inset 0 0 22px #218cff35;
-}
-.assistant__ring--segments::after {
-  inset: 3%; background: repeating-conic-gradient(from 6deg, #60caff 0deg 10deg, #214c76 10deg 24deg, transparent 24deg 30deg);
-  mask: radial-gradient(farthest-side, transparent 94%, #000 95% 98%, transparent 99%);
-}
-.assistant__ring--ticks { inset: 18%; border: 1px solid #3884b4; box-shadow: 0 0 0 4px #55c4ff20; }
-.assistant__ring--ticks::after {
-  inset: 3%; background: repeating-conic-gradient(#9fdefd 0deg 1.5deg, transparent 1.5deg 5deg);
-  mask: radial-gradient(farthest-side, transparent 91%, #000 92% 97%, transparent 98%);
-  opacity: .68;
-}
-.assistant__ring--inner {
-  inset: 25%; border: 2px solid #8cdbff;
-  box-shadow: 0 0 12px #48caff, 0 0 32px #137aff8c, inset 0 0 21px #137aff86;
-  transition: box-shadow .24s, transform .16s;
-}
+.assistant__sphere { position: absolute; width: 100%; height: 100%; }
 .assistant__core {
-  position: absolute; inset: 25%; display: grid; place-items: center;
-  color: #effaff; font-size: clamp(29px, 5.2vw, 78px); font-weight: 700; letter-spacing: -.045em;
-  text-shadow: 0 0 22px #62cfff9e;
+  position: relative; color: #effaff; font-size: clamp(29px, 5.2vw, 78px);
+  line-height: 1; letter-spacing: -.055em; font-weight: 700;
+  text-shadow: 0 0 18px #42baff, 0 0 9px #071325, 0 0 18px #071325;
 }
-.assistant__wave {
-  position: absolute; top: 70%; width: 41%; height: 13%; display: flex; align-items: center;
-  justify-content: center; gap: 5%;
-}
-.assistant__wave i {
-  width: 6%; height: 100%; border-radius: 10px; background: #9be7ff;
-  box-shadow: 0 0 10px #32bfff; transform: scaleY(.13);
-}
-.assistant__wave i:nth-child(3n + 1) { animation-delay: -.21s; }
-.assistant__wave i:nth-child(3n + 2) { animation-delay: -.48s; }
-.hero:is([data-assistant-state="listening"], [data-assistant-state="speaking"]) .assistant__ring--outer::after {
-  animation: dial-turn 8s linear infinite;
-}
-.hero:is([data-assistant-state="listening"], [data-assistant-state="speaking"]) .assistant__ring--segments::after {
-  animation: dial-turn 14s linear infinite reverse;
-}
-.hero:is([data-assistant-state="listening"], [data-assistant-state="speaking"]) .assistant__wave i {
-  animation-name: dial-wave; animation-duration: .68s; animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite; animation-direction: alternate;
-}
-.hero[data-assistant-state="speaking"] .assistant__ring--inner {
-  box-shadow: 0 0 21px #95efff, 0 0 47px #208cff, inset 0 0 30px #2e9aff;
-}
-.assistant__dial.is-beating .assistant__ring--inner { transform: scale(1.055); }
-@keyframes dial-turn { to { transform: rotate(1turn); } }
-@keyframes dial-wave { from { transform: scaleY(.16); } to { transform: scaleY(.96); } }
-
 .assistant { border-top: 1px solid #28435c; padding-top: 13px; }
 .assistant__status {
   display: flex; align-items: center; gap: 8px; margin: 0 0 7px; color: #a5d8ff;
@@ -346,7 +290,5 @@ section { position: relative; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .marquee__track, .cover::after, .pulse { animation: none; }
-  .assistant__ring::after, .hero .assistant__wave i { animation: none !important; }
-  .assistant__dial.is-beating .assistant__ring--inner { transform: none; }
 
 }

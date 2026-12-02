@@ -1,13 +1,18 @@
+import { mountHologram } from './hologram.js';
+
 const hero = document.querySelector('#hero');
-const dial = hero.querySelector('.assistant__dial');
 const form = hero.querySelector('#assistant-form');
 const input = hero.querySelector('#assistant-question');
 const status = hero.querySelector('#assistant-status');
 const answer = hero.querySelector('#assistant-answer');
 const mic = hero.querySelector('#assistant-mic');
 const stop = hero.querySelector('#assistant-stop');
+const start = hero.querySelector('#assistant-start');
 const synthesis = window.speechSynthesis;
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const welcome = 'Hi! Welcome to the rAlix website. I’m rAlix. Ask me about our studio, services, or work.';
+
+mountHologram(hero.querySelector('.assistant__sphere'), hero);
 
 const topics = [
   [/\b(investors?|backers?|founders?|owners?|rahil|manji|ali|hemani|funding|invest)\b/, 'rAlix AI is backed by Rahil Manji and Ali Mehdi Hemani. You can learn more about them in the About section.'],
@@ -25,7 +30,6 @@ const topics = [
 
 let recognition;
 let utterance;
-let pulseTimer;
 
 function setStatus(message, state = 'ready') {
   hero.dataset.assistantState = state;
@@ -35,8 +39,6 @@ function setStatus(message, state = 'ready') {
 
 function clearSpeech() {
   utterance = undefined;
-  clearTimeout(pulseTimer);
-  dial.classList.remove('is-beating');
 }
 
 function cancelSpeech() {
@@ -45,23 +47,32 @@ function cancelSpeech() {
   synthesis.cancel();
 }
 
-function respond(question) {
-  question = question.trim();
-  if (!question) return;
+function cancelListening() {
   if (recognition) {
     const session = recognition;
     recognition = undefined;
     mic.textContent = 'Use mic';
     session.abort();
   }
+}
+
+function respond(question) {
+  question = question.trim();
+  if (!question) return;
+  cancelListening();
   cancelSpeech();
   input.value = question;
   const normalized = question.toLowerCase();
   const topic = topics.find(([pattern]) => pattern.test(normalized));
   const reply = topic?.[1] || 'I can answer questions about rAlix AI, our services, examples, investors, and how to start a project. For other questions, use Book a call.';
+  speak(reply);
+}
+
+function speak(reply, onComplete) {
   answer.textContent = reply;
   if (!synthesis || !window.SpeechSynthesisUtterance) {
     setStatus('Answer ready');
+    onComplete?.();
     return;
   }
 
@@ -73,16 +84,11 @@ function respond(question) {
   speech.onstart = () => {
     if (utterance === speech) setStatus('Speaking', 'speaking');
   };
-  speech.onboundary = () => {
-    if (utterance !== speech) return;
-    dial.classList.add('is-beating');
-    clearTimeout(pulseTimer);
-    pulseTimer = setTimeout(() => dial.classList.remove('is-beating'), 95);
-  };
   speech.onend = speech.onerror = (event) => {
     if (utterance !== speech) return;
     clearSpeech();
     setStatus(event.type === 'error' ? 'Answer ready · Voice unavailable' : 'Ready');
+    onComplete?.();
   };
   synthesis.speak(speech);
 }
@@ -94,6 +100,12 @@ form.addEventListener('submit', (event) => {
 hero.querySelectorAll('[data-question]').forEach((button) => {
   button.addEventListener('click', () => respond(button.dataset.question));
 });
+start.hidden = false;
+start.addEventListener('click', () => {
+  cancelListening();
+  cancelSpeech();
+  speak(welcome);
+});
 stop.addEventListener('click', () => {
   cancelSpeech();
   setStatus('Voice stopped');
@@ -104,44 +116,45 @@ if (Recognition) {
   mic.hidden = false;
   mic.addEventListener('click', () => {
     if (recognition) {
-      const active = recognition;
-      recognition = undefined;
-      mic.textContent = 'Use mic';
-      active.abort();
+      cancelListening();
       setStatus('Ready');
       return;
     }
     cancelSpeech();
-    const session = new Recognition();
-    session.lang = 'en-US';
-    recognition = session;
-    mic.textContent = 'Cancel mic';
-    setStatus('Opening microphone');
-
-    function finish(message) {
-      if (recognition !== session) return;
-      recognition = undefined;
-      mic.textContent = 'Use mic';
-      setStatus(message);
-    }
-
-    session.onstart = () => {
-      if (recognition === session) setStatus('Listening', 'listening');
-    };
-    session.onresult = (event) => {
-      if (recognition !== session) return;
-      const question = event.results[event.resultIndex][0].transcript.trim();
-      finish('Ready');
-      respond(question);
-    };
-    session.onerror = (event) => finish(event.error === 'not-allowed'
-      ? 'Microphone access is blocked. Type your question.'
-      : 'Microphone unavailable. Type your question.');
-    session.onend = () => finish('No question heard. Try again or type it.');
-    try {
-      session.start();
-    } catch {
-      finish('Microphone unavailable. Type your question.');
-    }
+    speak(welcome + ' I’ll listen after this greeting.', listen);
   });
+}
+
+function listen() {
+  const session = new Recognition();
+  session.lang = 'en-US';
+  recognition = session;
+  mic.textContent = 'Cancel mic';
+  setStatus('Opening microphone');
+
+  function finish(message) {
+    if (recognition !== session) return;
+    recognition = undefined;
+    mic.textContent = 'Use mic';
+    setStatus(message);
+  }
+
+  session.onstart = () => {
+    if (recognition === session) setStatus('Listening', 'listening');
+  };
+  session.onresult = (event) => {
+    if (recognition !== session) return;
+    const question = event.results[event.resultIndex][0].transcript.trim();
+    finish('Ready');
+    respond(question);
+  };
+  session.onerror = (event) => finish(event.error === 'not-allowed'
+    ? 'Microphone access is blocked. Type your question.'
+    : 'Microphone unavailable. Type your question.');
+  session.onend = () => finish('No question heard. Try again or type it.');
+  try {
+    session.start();
+  } catch {
+    finish('Microphone unavailable. Type your question.');
+  }
 }
