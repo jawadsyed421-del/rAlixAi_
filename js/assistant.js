@@ -8,7 +8,7 @@ const stop = hero.querySelector('#assistant-stop');
 const start = hero.querySelector('#assistant-start');
 const synthesis = window.speechSynthesis;
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-const welcome = 'Hi! Welcome to the rAlix website. I’m rAlix. Ask me about our studio, services, or work.';
+const welcome = "Hi, I'm rAlix. How can we help you?";
 
 const topics = [
   [/\b(investors?|backers?|founders?|owners?|rahil|manji|ali|hemani|funding|invest)\b/, 'rAlix AI is backed by Rahil Manji and Ali Mehdi Hemani. You can learn more about them in the About section.'],
@@ -93,6 +93,9 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   respond(input.value);
 });
+hero.querySelectorAll('[data-question]').forEach((button) => {
+  button.addEventListener('click', () => respond(button.dataset.question));
+});
 start.hidden = false;
 start.addEventListener('click', () => {
   cancelListening();
@@ -114,7 +117,7 @@ if (Recognition) {
       return;
     }
     cancelSpeech();
-    speak(welcome + ' I’ll listen after this greeting.', listen);
+    speak(welcome, listen);
   });
 }
 
