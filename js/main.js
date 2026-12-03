@@ -214,13 +214,26 @@ const globeOptions = {
   stars: 400, introDuration: 2.4, tilt: 0.5, drift: 0.25, glitch: 0.4, sizeMul: 1,
 };
 const heroGlobe = new ParticleField($('#hero-globe'), {
-  ...globeOptions, spin: reduced ? 0 : 0.18,
+  ...globeOptions, mouse: false, drift: 0, glitch: 0,
+  introDuration: 0.01, opacity: 0.78,
   layout(view) {
     return { x: 0, y: 0, scale: Math.min(view.h, view.w) * 0.41 };
   },
 });
 heroGlobe.setData({ ...sphereData, positions: sphere.slice() });
-if (reduced) heroGlobe.pause();
+heroGlobe.pause();
+
+const innerCount = 1400;
+const innerGlobe = new ParticleField($('#hero-globe-inner'), {
+  mouse: false, drift: 0, glitch: 0, spin: 0.52, sizeMul: 1.4, introDuration: 0.01,
+  layout(view) {
+    return { x: 0, y: 0, scale: Math.min(view.h, view.w) * 0.23 };
+  },
+});
+innerGlobe.setData({
+  ...sphereData, positions: sphereShape(innerCount), lum: labLum.slice(0, innerCount), count: innerCount,
+});
+if (reduced) innerGlobe.pause();
 await document.fonts.ready;
 const labShapes = {
   sphere,
